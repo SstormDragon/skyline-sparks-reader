@@ -44,3 +44,25 @@ select,input,textarea {border-color:#685680} label {color:#d3e8fa}
   #setup label[for=size] {display:block} #setup input {margin-left:0}
   section p,#passage {font-size:1.1rem;line-height:1.75}
 }
+
+/* The cream record jacket from the Hell on Vinyl preface. */
+.sleeve {
+  display:flow-root; isolation:isolate; overflow:hidden;
+  padding:clamp(1rem,4vw,2.8rem); text-align:left;
+  background:#f2dcca; color:#30202e;
+  border:1px solid #76516e; border-bottom:5px double #a65e83;
+}
+.sleeve .norse {width:min(19rem,78%); margin:0 auto 1rem}
+.sleeve .byline {color:#654456; margin:0 0 .9rem}
+.sleeve h1 {color:#36213b;font-size:clamp(2.75rem,7vw,5.5rem)}
+.sleeve h1 i {color:#924264}
+.sleeve .synopsis {color:#493446;margin:.9rem 0 0}
+.disc {
+  float:right; width:clamp(4rem,14vw,10rem); aspect-ratio:1;
+  margin:0 0 .65rem clamp(.8rem,4vw,2.5rem); border-radius:50%;
+  background:radial-gradient(circle,#211c2b 0 2%,#d383a2 2.5% 16%,#924264 16.5% 21%,transparent 22%),
+    conic-gradient(from 35deg,transparent,#d5bdd945,transparent 25%,transparent 48%,#c7b0dc45,transparent 75%),
+    repeating-radial-gradient(circle,#211c2b 0 2px,#493b50 3px,#302638 4px);
+  box-shadow:0 0 0 2px #8f7e92,0 6px 14px #4a364231;
+}
+@media(max-width:480px){.sleeve .synopsis{clear:both}.sleeve .byline{font-size:.8rem}.tabs a{flex:1;text-align:center;justify-content:center}}
