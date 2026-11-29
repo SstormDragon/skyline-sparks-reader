@@ -1,0 +1,136 @@
+'use strict';
+
+// Save offsets into the original text so punctuation and line breaks survive sectioning.
+function sectionText(text, limit) {
+  if (!text.trim()) return [];
+  const ends = [];
+  if (typeof Intl.Segmenter === 'function') {
+    for (const item of new Intl.Segmenter(undefined, {granularity:'word'}).segment(text)) {
+      if (item.isWordLike) ends.push(item.index);
+    }
+  } else {
+    for (const word of text.matchAll(/\S+/gu)) ends.push(word.index);
+  }
+  if (!ends.length) return [text];
+  ends.push(text.length);
+  const parts = [];
+  let first = 0;
+  while (first < ends.length - 1) {
+    let next = Math.min(first + limit, ends.length - 1);
+    if (next < ends.length - 1) {
+      const minimum = first + Math.ceil(limit / 2);
+      let sentence = 0;
+      for (let i = next; i >= minimum; i--) {
+        const before = text.slice(ends[i-1], ends[i]);
+        if (/\n[\t \r]*\n/u.test(before)) { next = i; sentence = 0; break; }
+        if (!sentence && /[.!?。！？…][”’"'»)\]]*\s*$/u.test(before)) sentence = i;
+      }
+      if (sentence) next = sentence;
+    }
+    parts.push(text.slice(first === 0 ? 0 : ends[first], ends[next]));
+    first = next;
+  }
+  return parts;
+}
+
+function speechChunks(text) {
+  // Keep utterances short for mobile speech engines, including text without spaces.
+  const chunks = [];
+  for (const part of sectionText(text, 22)) {
+    const chars = Array.from(part);
+    let i = 0;
+    while (i < chars.length) {
+      let end = Math.min(i + 180, chars.length);
+      if (end < chars.length) {
+        let boundary = end;
+        while (boundary > i + 90 && !/\s/u.test(chars[boundary - 1])) boundary--;
+        if (boundary > i + 90) end = boundary;
+      }
+      const chunk = chars.slice(i, end).join('').trim();
+      if (chunk) chunks.push(chunk);
+      i = end;
+    }
+  }
+  return chunks;
+}
+
+const get = id => document.getElementById(id);
+const synth = window.speechSynthesis;
+const available = Boolean(synth && window.SpeechSynthesisUtterance);
+let sections = [], chunks = [], current = 0, position = 0, generation = 0;
+let playing = false, utterance = null;
+function stopReading() {
+  generation++;
+  playing = false;
+  if (available) synth.cancel();
+  utterance = null;
+  get('play').textContent = position ? 'Resume' : 'Listen';
+}
+function showSection(index) {
+  current = index;
+  position = 0;
+  chunks = speechChunks(sections[current]);
+  get('section').value = String(index);
+  get('heading').textContent = 'Section ' + (index + 1);
+  get('passage').textContent = sections[index].trim();
+  get('speech-status').textContent = available ? '' : 'Speech playback is unavailable in this browser.';
+  get('play').disabled = !available;
+  get('play').textContent = playing ? 'Pause' : 'Listen';
+}
+function speakNext() {
+  if (position >= chunks.length) {
+    if (current + 1 < sections.length) showSection(current + 1);
+    else {
+      position = 0;
+      stopReading();
+      get('speech-status').textContent = 'End of text.';
+      return;
+    }
+  }
+  const token = generation;
+  utterance = new SpeechSynthesisUtterance(chunks[position]);
+  const voice = synth.getVoices().find(v => v.voiceURI === get('voice').value);
+  if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
+  utterance.rate = Number(get('rate').value);
+  utterance.onend = () => {
+    if (token !== generation) return;
+    position++;
+    speakNext();
+  };
+  utterance.onerror = () => {
+    if (token !== generation) return;
+    stopReading();
+    get('speech-status').textContent = 'Speech stopped. Choose a voice and try again.';
+  };
+  synth.speak(utterance);
+}
+function listVoices() {
+  const select = get('voice'), selected = select.value;
+  select.replaceChildren(new Option('Device default', ''));
+  for (const voice of synth.getVoices()) select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
+  if ([...select.options].some(option => option.value === selected)) select.value = selected;
+}
+if (available) { listVoices(); synth.addEventListener('voiceschanged', listVoices); }
+get('setup').addEventListener('submit', event => {
+  event.preventDefault();
+  const result = sectionText(get('source').value, Number(get('size').value));
+  if (!result.length) { get('feedback').textContent = 'Paste some text first.'; return; }
+  stopReading();
+  sections = result;
+  const select = get('section');
+  select.replaceChildren();
+  sections.forEach((part, i) => select.add(new Option((i+1) + ' · ' + part.trimStart().slice(0,52).replace(/\s+/g,' '), i)));
+  get('result').hidden = false;
+  get('feedback').textContent = sections.length + (sections.length === 1 ? ' section ready.' : ' sections ready.');
+  showSection(0);
+  select.focus();
+});
+get('section').addEventListener('change', () => { stopReading(); showSection(Number(get('section').value)); });
+get('play').addEventListener('click', () => {
+  if (playing) { stopReading(); get('play').textContent = 'Resume'; return; }
+  playing = true;
+  get('play').textContent = 'Pause';
+  get('speech-status').textContent = '';
+  speakNext();
+});
+window.addEventListener('pagehide', stopReading);

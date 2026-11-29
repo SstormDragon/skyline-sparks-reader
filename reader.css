@@ -1,0 +1,46 @@
+*{box-sizing:border-box}html{color-scheme:dark;background:#18131e;color:#fcf2ed}body{margin:0;border-top:4px solid #ed829b;background:radial-gradient(ellipse at top right,#342038,transparent 36rem)}main{max-width:48rem;margin:auto;padding:3rem clamp(1.2rem,6vw,3.5rem) 6rem}header{margin-bottom:2.4rem}.byline,label,.meta,#status{font: .86rem/1.5 system-ui,sans-serif}.byline{color:#e0bacd;letter-spacing:.075em}h1,h2,p{font-family:Georgia,serif}h1{font-size:clamp(3.2rem,10vw,5.8rem);font-weight:400;letter-spacing:-.055em;line-height:1;margin:.25em 0}h1 i{color:#fea8bd}.synopsis{font-size:1.16rem;line-height:1.6;color:#e2d4db;max-width:37rem}.deck{background:#302532;border:1px solid #61435a;border-radius:.9rem;padding:1.1rem}.selectors,.meta{display:flex;gap:.8rem;justify-content:space-between}.selectors label:first-child{flex:1;min-width:0}select{display:block;max-width:100%;width:100%;margin:.25rem 0 1rem;padding:.65rem;border-radius:.45rem;background:#211824;border:1px solid #89647e;color:inherit;font-size:1rem}audio{width:100%;display:block}.meta{flex-wrap:wrap;margin-top:.75rem;color:#e2cbd6}.meta a{color:#9de0e3}#status:empty{display:none}h2{font-size:clamp(2rem,6vw,3rem);font-weight:400;line-height:1.2}section p{font-size:1.18rem;line-height:1.75;margin:0 0 1rem}section{margin-top:2.5rem}a:focus-visible,select:focus-visible{outline:3px solid #9de0e3}
+
+.tabs{display:flex;gap:1.3rem;border-bottom:1px solid #61435a;margin-bottom:2rem;font:1rem/1.45 system-ui,sans-serif}.tabs a{padding:.6rem .1rem;color:#e2cbd6;text-decoration:none}.tabs [aria-current]{color:#fea8bd;border-bottom:2px solid}.tabs a:hover{text-decoration:underline}textarea,input,button{font:1rem system-ui,sans-serif;border-radius:.45rem;padding:.65rem;color:inherit}textarea,input{background:#211824;border:1px solid #89647e}textarea{display:block;resize:vertical;width:100%;line-height:1.55;margin:.4rem 0 1rem}input[type=number]{width:7rem;margin:0 .75rem .5rem .35rem}button{background:#ffc0d0;color:#241823;border:0;cursor:pointer}button:disabled{opacity:.65}#feedback,#speech-status{font:1rem/1.45 system-ui,sans-serif}#speech-status{margin-left:.65rem}#passage{white-space:pre-wrap;overflow-wrap:anywhere;font:1.18rem/1.75 Georgia,serif}#source:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #9de0e3}
+
+/* Vine's workskin: the Norse chapter ornaments frame the VoxTek audio panel. */
+:root {
+  --night:#120d19; --ink:#e9dfe9; --vine:#d97bb8; --sky:#6fa9d6;
+  --vox:#00d9ff; --val:#ff398f; --vel:#a45cff;
+}
+html {background:var(--night);color:var(--ink)}
+body {
+  border-top:4px double var(--vine);border-bottom:4px double var(--sky);
+  background:radial-gradient(ellipse at 10% 0%,#34203e 0,transparent 33rem),
+             radial-gradient(ellipse at 95% 25rem,#14263c 0,transparent 34rem),var(--night);
+}
+main {max-width:64rem;padding-top:1.2rem}
+.tabs {border-color:#714689;gap:clamp(1rem,5vw,3rem)}
+.tabs a {min-height:44px;display:inline-flex;align-items:center}
+.tabs [aria-current] {color:var(--vine)}
+header {text-align:center;position:relative}
+.norse {display:block;width:min(100%,32rem);height:auto;margin:0 auto .5rem}
+h1 {color:var(--vine);margin:.12em 0} h1 i,.byline {color:var(--sky)}
+.synopsis {margin:1rem auto}.deck {background:linear-gradient(130deg,#080f20,#0f1e36);border:3px double var(--vox);border-radius:.45rem;box-shadow:0 0 2rem #00d9ff0c;padding:clamp(1rem,3vw,1.7rem)}
+.station {display:flex;align-items:center;flex-wrap:wrap;gap:.4em 1em;border-bottom:1px solid #31516f;padding-bottom:.85em;margin-bottom:1em;font: .88rem system-ui,sans-serif;color:var(--sky)}
+.station b {font:bold 1.5rem/1 system-ui,sans-serif;letter-spacing:.09em;color:var(--vox)}
+.wave {margin-left:auto;display:flex;gap:3px;height:23px;align-items:center}
+.wave i {width:3px;height:var(--h);background:var(--vox);border-radius:2px}
+.wave i:nth-child(3n) {background:var(--val)}
+@keyframes broadcast {to {transform:scaleY(.45)}}
+@media(prefers-reduced-motion:no-preference){
+  .deck:focus-within .wave i,.deck:hover .wave i {animation:broadcast .9s var(--d) ease-in-out infinite alternate}
+}
+section,#result>h2,#passage {max-width:42rem;margin-left:auto;margin-right:auto}
+section {border-top:3px double var(--vel);padding-top:1rem}
+h2 {color:var(--vine)} .meta a {color:var(--vox)}
+button {background:#a1ecff;color:#080f20;font-weight:650;min-height:44px}
+button:hover {background:var(--vox)}
+select,input,textarea {border-color:#685680} label {color:#d3e8fa}
+#feedback {text-align:center} section p,#passage {color:var(--ink)}
+@media(max-width:600px){
+  main {padding:1rem .95rem 3rem}
+  .tabs {margin-bottom:1.2rem}.deck {padding:.85rem}
+  .station {gap:.45em .65em}.wave {gap:2px}
+  #setup label[for=size] {display:block} #setup input {margin-left:0}
+  section p,#passage {font-size:1.1rem;line-height:1.75}
+}
