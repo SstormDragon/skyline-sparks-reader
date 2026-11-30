@@ -106,7 +106,8 @@ function speakNext() {
 }
 function listVoices() {
   const select = get('voice'), selected = select.value;
-  select.replaceChildren(new Option('Device default', ''));
+  select.options.length = 0;
+  select.add(new Option('Device default', ''));
   for (const voice of synth.getVoices()) select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
   if ([...select.options].some(option => option.value === selected)) select.value = selected;
 }
@@ -118,7 +119,7 @@ get('setup').addEventListener('submit', event => {
   stopReading();
   sections = result;
   const select = get('section');
-  select.replaceChildren();
+  select.options.length = 0;
   sections.forEach((part, i) => select.add(new Option((i+1) + ' · ' + part.trimStart().slice(0,52).replace(/\s+/g,' '), i)));
   get('result').hidden = false;
   get('feedback').textContent = sections.length + (sections.length === 1 ? ' section ready.' : ' sections ready.');
