@@ -16,3 +16,8 @@ Listen to the output and compare the generated transcript in `gpt-output/` with 
 
 ## Add your own text
 Open **Private feed**, paste a passage and select a target length (500 words by default). The reader prefers paragraph and sentence endings within the limit. Choose any section and press **Listen**. Playback continues into the next section automatically. Pause and resume repeat at most the current short phrase. Voices depend on the browser and device. Pasted text is held in the page until you close or reload it.
+
+## Languages and narrator editions
+Open **Languages & device voices** on any broadcast to read its text. Choose the source and target language, then Translate. Supported browser language pairs translate on device. The fallback opens Google Translate without sending the passage. Paste the translated text into Private feed to listen with a device voice.
+
+The Narrator menu uses the published MP3s for each chapter. The eight additional AI narrator profiles are configured in voices.js. On the publisher’s machine, set OPENAI_API_KEY and run python tools/record_voice.py us-cedar 1 to generate that recording (paid API usage). Run one recording at a time, listen to it, then commit the MP3 and updated voices.js together. A profile becomes playable for that chapter when its recording is included. Private feed uses the device voice list.

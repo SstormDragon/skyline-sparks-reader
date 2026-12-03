@@ -21,6 +21,7 @@ function mountBroadcast() {
 <section id="deck" class="deck" aria-labelledby="tuned-title">
   <div class="console-top"><span class="eyebrow channel-label"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0118 0v3"></path><rect x="3" y="12" width="4" height="8" rx="1.5"></rect><rect x="17" y="12" width="4" height="8" rx="1.5"></rect></svg> TTV reader</span><span class="signal" id="signal">Standby</span></div>
   <div class="tuned"><div class="record" aria-hidden="true"><i></i></div><div><p class="eyebrow" id="track-number">Chapter 01</p><h2 id="tuned-title"></h2></div></div>
+  <div class="voice-tools"><label>Narrator <select id="narrator"><option value="">Original recording</option></select></label><a id="language-link" href="custom.html">Languages &amp; device voices</a></div>
   <audio id="player" preload="metadata" controls>Audio playback requires an audio-capable browser.</audio>
   <div class="transport" id="transport" hidden>
     <div class="timeline"><label class="visually-hidden" for="seek">Playback position</label><input id="seek" type="range" value="0" min="0" max="1000" step="1" disabled><div class="time"><span id="elapsed">0:00</span><span id="length">0:00</span></div></div>
@@ -74,6 +75,9 @@ const pages = Array.from(document.querySelectorAll('.chapter[data-track]'));
 const buttons = Array.from(document.querySelectorAll('.track'));
 const audio = byId('player');
 const speed = byId('speed');
+const narrator = byId('narrator');
+let preferredVoice = '';
+try { preferredVoice = localStorage.getItem('ttv.narrator') || ''; } catch {}
 const seek = byId('seek');
 const storageKey = 'skyline-sparks.listen.v1';
 let saved = {};
@@ -98,7 +102,7 @@ function length() {
 function save() {
   if (!ready) return;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({id:pages[active].id, time:audio.currentTime, speed:speed.value}));
+    localStorage.setItem(storageKey, JSON.stringify({id:pages[active].id, time:audio.currentTime, speed:speed.value, narrator:narrator.value}));
   } catch {}
 }
 
@@ -143,12 +147,27 @@ function selectChapter(index, time = 0, writeHash = true) {
   const number = 'Chapter ' + String(index + 1).padStart(2, '0');
   byId('track-number').textContent = byId('mini-number').textContent = number;
   byId('tuned-title').textContent = byId('mini-title').textContent = title;
-  byId('download').setAttribute('href', page.dataset.track);
+  narrator.options.length = 1;
+  for (const [id, profile] of Object.entries(window.broadcastVoices || {})) {
+    const available = profile.chapters.includes(index+1);
+    const option = new Option(profile.label + (available ? ' · OpenAI' : ' · awaiting recording'),id);
+    option.disabled = !available;
+    narrator.add(option);
+    if (available && preferredVoice === id) narrator.value = id;
+  }
+  const recording = narrator.value ? 'audio/'+narrator.value+'/'+page.dataset.track.split('/').pop() : page.dataset.track;
+  let languageLink = 'custom.html?chapter='+(index+1);
+  if (location.protocol === 'file:') {
+    const chapterText = Array.from(page.querySelectorAll('h2,p'), node => node.textContent).join('\n\n');
+    languageLink += '#' + new URLSearchParams({text:chapterText});
+  }
+  byId('language-link').href = languageLink;
+  byId('download').setAttribute('href', recording);
   byId('status').textContent = '';
   byId('prev').disabled = index === 0;
   byId('next').disabled = index === pages.length - 1;
   seek.disabled = true;
-  audio.src = page.dataset.track;
+  audio.src = recording;
   audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
   if (writeHash) {
     try { history.replaceState(null, '', '#' + page.id); } catch {}
@@ -184,6 +203,11 @@ byId('prev').addEventListener('click', () => move(active - 1));
 byId('next').addEventListener('click', () => move(active + 1));
 byId('play').addEventListener('click', togglePlay);
 byId('mini-play').addEventListener('click', togglePlay);
+narrator.addEventListener('change', () => {
+  preferredVoice = narrator.value;
+  try { localStorage.setItem('ttv.narrator',preferredVoice); } catch {}
+  move(active);
+});
 speed.addEventListener('change', () => { audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value); save(); });
 seek.addEventListener('input', () => {
   if (!ready) return;
@@ -232,6 +256,6 @@ byId('guide').open = !window.matchMedia('(max-width:760px)').matches;
 const linked = pages.findIndex(page => '#' + page.id === location.hash);
 const previous = pages.findIndex(page => page.id === saved.id);
 const initial = linked >= 0 ? linked : Math.max(0, previous);
-selectChapter(initial, initial === previous && Number.isFinite(saved.time) ? saved.time : 0, linked >= 0);
+selectChapter(initial, initial === previous && (saved.narrator || '') === preferredVoice && Number.isFinite(saved.time) ? saved.time : 0, linked >= 0);
 audio.controls = false;
 byId('transport').hidden = false;

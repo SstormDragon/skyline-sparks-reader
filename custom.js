@@ -90,6 +90,7 @@ function speakNext() {
   const token = generation;
   utterance = new SpeechSynthesisUtterance(chunks[position]);
   const voice = synth.getVoices().find(v => v.voiceURI === get('voice').value);
+  if (!voice && spokenLanguage) utterance.lang = spokenLanguage;
   if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
   utterance.rate = Number(get('rate').value);
   utterance.onend = () => {
@@ -108,6 +109,7 @@ function listVoices() {
   const select = get('voice'), selected = select.value;
   select.options.length = 0;
   select.add(new Option('Device default', ''));
+  if (!available) return;
   for (const voice of synth.getVoices()) select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
   if ([...select.options].some(option => option.value === selected)) select.value = selected;
 }
@@ -126,6 +128,7 @@ get('setup').addEventListener('submit', event => {
   showSection(0);
   select.focus();
 });
+get('voice').addEventListener('change', stopReading);
 get('section').addEventListener('change', () => { stopReading(); showSection(Number(get('section').value)); });
 get('play').addEventListener('click', () => {
   if (playing) { stopReading(); get('play').textContent = 'Resume'; return; }
