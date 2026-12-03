@@ -5,23 +5,28 @@ const languageNames = {
   hi:'Hindi', hu:'Hungarian', id:'Indonesian', ga:'Irish', it:'Italian', ja:'Japanese', ko:'Korean', ms:'Malay',
   no:'Norwegian', fa:'Persian', pl:'Polish', pt:'Portuguese', ro:'Romanian', ru:'Russian', st:'Sesotho',
   es:'Spanish', sw:'Swahili', sv:'Swedish', ta:'Tamil', th:'Thai', tr:'Turkish', uk:'Ukrainian',
-  ur:'Urdu', vi:'Vietnamese', xh:'isiXhosa', zu:'isiZulu'
+  ur:'Urdu', vi:'Vietnamese', xh:'isiXhosa', zu:'isiZulu',
+  sq:'Albanian', hy:'Armenian', az:'Azerbaijani', eu:'Basque', be:'Belarusian', bs:'Bosnian',
+  bg:'Bulgarian', my:'Burmese', ca:'Catalan', ceb:'Cebuano', hr:'Croatian', eo:'Esperanto',
+  et:'Estonian', tl:'Filipino', gl:'Galician', ka:'Georgian', gu:'Gujarati', ht:'Haitian Creole',
+  haw:'Hawaiian', is:'Icelandic', jv:'Javanese', kn:'Kannada', kk:'Kazakh', km:'Khmer',
+  ky:'Kyrgyz', lo:'Lao', la:'Latin', lv:'Latvian', lt:'Lithuanian', lb:'Luxembourgish',
+  mk:'Macedonian', ml:'Malayalam', mt:'Maltese', mi:'Māori', mr:'Marathi', mn:'Mongolian',
+  ne:'Nepali', ps:'Pashto', pa:'Punjabi', sm:'Samoan', gd:'Scottish Gaelic', sr:'Serbian',
+  si:'Sinhala', sk:'Slovak', sl:'Slovenian', su:'Sundanese', tg:'Tajik', te:'Telugu',
+  uz:'Uzbek', cy:'Welsh', yi:'Yiddish'
 };
+const sortedLanguages = Object.entries(languageNames).sort((a,b) => a[1].localeCompare(b[1], 'en'));
 const language = document.getElementById('language');
-for (const [code,name] of Object.entries(languageNames)) language.add(new Option(name,code));
+for (const [code,name] of sortedLanguages) language.add(new Option(name,code));
 let translationRun = 0;
 let originalSections = [];
-let spokenLanguage = '';
+language.value = 'en';
 function resetSections(parts, lang) {
   stopReading();
   sections = parts;
   spokenLanguage = lang;
   listVoices();
-  if (lang && available) {
-    const matching = synth.getVoices().find(voice => voice.lang.toLowerCase() === lang.toLowerCase())
-      || synth.getVoices().find(voice => voice.lang.split('-')[0] === lang.split('-')[0]);
-    get('voice').value = matching ? matching.voiceURI : '';
-  }
   get('section').options.length = 0;
   parts.forEach((part,i) => get('section').add(new Option((i+1)+' · '+part.trimStart().slice(0,52),i)));
   showSection(0);
@@ -36,7 +41,7 @@ function clearTranslation() {
 language.addEventListener('change', clearTranslation);
 get('setup').addEventListener('submit', () => {
   clearTranslation();
-  if (get('source').value.trim()) { originalSections = sections.slice(); spokenLanguage = ''; listVoices(); }
+  if (get('source').value.trim()) { originalSections = sections.slice(); spokenLanguage = get('source-language').value; listVoices(); }
 });
 get('translate').addEventListener('click', async () => {
   clearTranslation();
@@ -89,8 +94,12 @@ get('copy-section').addEventListener('click', async () => {
   catch { get('translation-status').textContent = 'Select and copy the original text from the input box above.'; }
 });
 const sourceLanguage = get('source-language');
-for (const [code,name] of Object.entries(languageNames)) sourceLanguage.add(new Option(name,code));
-sourceLanguage.addEventListener('change',clearTranslation);
+for (const [code,name] of sortedLanguages) sourceLanguage.add(new Option(name,code));
+sourceLanguage.value = 'en';
+sourceLanguage.addEventListener('change', () => {
+  clearTranslation();
+  if (originalSections.length) resetSections(originalSections.slice(),sourceLanguage.value);
+});
 get('original').addEventListener('click', () => { clearTranslation(); resetSections(originalSections.slice(),sourceLanguage.value); });
 const chapterNumber = new URLSearchParams(location.search).get('chapter');
 if (/^[1-8]$/.test(chapterNumber)) {

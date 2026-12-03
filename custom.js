@@ -105,12 +105,23 @@ function speakNext() {
   };
   synth.speak(utterance);
 }
+let spokenLanguage = 'en';
+const noveltyVoice = /\b(?:bad news|good news|badnews|goodnews|albert|bahh?|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|kathy|organ|pipe organ|princess|raspberries|trinoids|whisper|wobble|zarvox|superstar|eddy novelty)\b/i;
 function listVoices() {
   const select = get('voice'), selected = select.value;
   select.options.length = 0;
   select.add(new Option('Device default', ''));
   if (!available) return;
-  for (const voice of synth.getVoices()) select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
+  const base = spokenLanguage.toLowerCase().split('-')[0];
+  const seen = new Set();
+  for (const voice of synth.getVoices()) {
+    const lang = voice.lang.replace(/_/g,'-').toLowerCase();
+    const key = lang + '/' + voice.name.toLowerCase();
+    if (lang.split('-')[0] !== base || noveltyVoice.test(voice.name) || seen.has(key)) continue;
+    seen.add(key);
+    select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
+  }
+  select.closest('label').hidden = select.options.length < 2;
   if ([...select.options].some(option => option.value === selected)) select.value = selected;
 }
 if (available) { listVoices(); synth.addEventListener('voiceschanged', listVoices); }

@@ -149,12 +149,11 @@ function selectChapter(index, time = 0, writeHash = true) {
   byId('tuned-title').textContent = byId('mini-title').textContent = title;
   narrator.options.length = 1;
   for (const [id, profile] of Object.entries(window.broadcastVoices || {})) {
-    const available = profile.chapters.includes(index+1);
-    const option = new Option(profile.label + (available ? ' · OpenAI' : ' · awaiting recording'),id);
-    option.disabled = !available;
-    narrator.add(option);
-    if (available && preferredVoice === id) narrator.value = id;
+    if (!profile.chapters.includes(index+1)) continue;
+    narrator.add(new Option(profile.label + ' · OpenAI', id));
+    if (preferredVoice === id) narrator.value = id;
   }
+  narrator.closest('label').hidden = narrator.options.length < 2;
   const recording = narrator.value ? 'audio/'+narrator.value+'/'+page.dataset.track.split('/').pop() : page.dataset.track;
   let languageLink = 'custom.html?chapter='+(index+1);
   if (location.protocol === 'file:') {
