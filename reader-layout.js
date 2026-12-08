@@ -69,6 +69,7 @@
     for (const node of [activePassage,status]) observer.observe(node,{childList:true,subtree:true,characterData:true});
     if (embedded) {
       document.body.classList.add('embedded-device');
+      if (query.get('nav') === 'chapters') get('section')?.closest('label')?.style.setProperty('display','none');
       window.addEventListener('message', event => {
         if (event.source !== parent || !allowedOrigin(event)) return;
         if (event.data?.kind === 'vt-stop') stopReading();
@@ -101,12 +102,43 @@
     const frame = document.createElement('iframe');
     frame.title = 'Original language, translation and device voice';
     frame.className = 'device-frame';
-    section.append(title,frame);
+    const chapterTools = document.createElement('div');
+    chapterTools.className = 'voice-tools';
+    const chapterLabel = document.createElement('label');
+    chapterLabel.append('Chapter ');
+    const chooser = document.createElement('select');
+    chooser.id = 'device-chapter';
+    chooser.setAttribute('aria-label','Device narration chapter');
+    const prelog = new Option('Prelog · Behind the Chaos (coming soon)', 'prelog');
+    prelog.disabled = true;
+    chooser.add(prelog);
+    chooser.add(new Option('Prologue · Who the Hell Wrote Me?', 'prologue'));
+    const pageList = [...transcript.querySelectorAll('.chapter[data-track]')];
+    const trackButtons = [...guide.querySelectorAll('button.track[data-index]')];
+    pageList.forEach((page, index) => {
+      const name = index === 0 ? 'A Fourth V' : page.querySelector('h2').textContent;
+      chooser.add(new Option((index + 1) + ' · ' + name, String(index + 1)));
+    });
+    chooser.addEventListener('change', () => {
+      if (chooser.value === 'prologue') {
+        location.assign(new URL('prologue.html', location.href).href);
+        return;
+      }
+      const index = Number(chooser.value) - 1;
+      if (!Number.isInteger(index) || !trackButtons[index]) return;
+      get('player').pause();
+      trackButtons[index].click();
+    });
+    chapterLabel.append(chooser);
+    chapterTools.append(chapterLabel);
+    section.append(title,chapterTools,frame);
     transcript.before(section);
     let previous = '';
     function loadDevice() {
       const url = new URL(chapterLink.href);
       url.searchParams.set('view','controls');
+      url.searchParams.set('nav','chapters');
+      chooser.value = url.searchParams.get('chapter') || '1';
       if (url.href === previous) return;
       previous = url.href;
       transcript.classList.remove('device-translation-visible');
