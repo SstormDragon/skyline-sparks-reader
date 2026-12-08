@@ -14,10 +14,10 @@
   const button = panel.querySelector('button');
   const status = panel.querySelector('[role="status"]');
   const defaults = {
-    Narrator: 'US English Female',
+    Narrator: 'Australian Male',
     Velvette: 'UK English Female',
     Vox: 'US English Male',
-    Valentino: 'Spanish Latin American Male',
+    Valentino: 'Latin Male',
     Vine: 'Dutch Female',
   };
   const selects = new Map();
