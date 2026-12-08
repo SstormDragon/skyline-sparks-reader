@@ -140,10 +140,14 @@
     const sdk = document.createElement('script');
     sdk.src = 'https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js';
     sdk.addEventListener('load', () => {
-      window.responsiveVoice.init({ apiKey: 'XaTXljc2' }).catch(error => {
+      window.responsiveVoice.init({ apiKey: 'XaTXljc2' }).then(() => {
+        document.dispatchEvent(new Event('responsivevoice-ready'));
+      }).catch(error => {
+        document.dispatchEvent(new Event('responsivevoice-unavailable'));
         console.warn('ResponsiveVoice could not initialize.', error);
       });
     }, { once: true });
+    sdk.addEventListener('error', () => document.dispatchEvent(new Event('responsivevoice-unavailable')), { once: true });
     document.body.append(sdk);
 
     const credit = document.createElement('a');

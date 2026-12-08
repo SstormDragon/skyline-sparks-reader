@@ -273,3 +273,11 @@ select { appearance:none; -webkit-appearance:none; padding:.5rem 2.1rem .5rem .6
  .voice-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .voice-row > label:first-child { grid-column:1 / -1; }
 }
+
+.cast-reader { margin-top:1rem; }
+.cast-reader details { margin-top:.65rem; }
+.cast-reader summary { cursor:pointer; }
+.cast-voices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.65rem; margin-top:.75rem; }
+.cast-voices label { display:grid; gap:.25rem; min-width:0; }
+.cast-voices select { max-width:100%; }
+.cast-reader[hidden] { display:none; }
