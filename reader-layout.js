@@ -101,13 +101,7 @@
     const frame = document.createElement('iframe');
     frame.title = 'Original language, translation and device voice';
     frame.className = 'device-frame';
-    const links = document.createElement('p');
-    links.className = 'device-shortcuts';
-    const sample = document.createElement('a');
-    sample.href = 'https://huggingface.co/onnx-community/Kokoro-82M-ONNX#voices-samples';
-    sample.textContent = 'Audition free external voices';
-    links.append(sample);
-    section.append(title,frame,links);
+    section.append(title,frame);
     transcript.before(section);
     let previous = '';
     function loadDevice() {
