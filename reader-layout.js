@@ -51,8 +51,9 @@
         reportHeight();
       }
     }
-    for (const id of ['source-language','language','rate']) {
+    for (const id of ['source-language','language','rate','pitch']) {
       const el = get(id);
+      if (!el) continue;
       const key = 'voxtek.device.'+id;
       try {
         const saved = localStorage.getItem(key);

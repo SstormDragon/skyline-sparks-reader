@@ -255,3 +255,21 @@ select { appearance:none; -webkit-appearance:none; padding:.5rem 2.1rem .5rem .6
 .embedded-device .private-grid { margin:.8rem 0 0; }
 .embedded-device:not(.device-translated) .script-panel { display:none; }
 @media (max-width:760px) { .broadcast-wide .recording-controls { padding:.6rem .85rem .85rem; } }
+
+/* Keep the language selectors next to each other without min-content blowout. */
+.private-result { grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); }
+.private-result > .voice-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; align-items:end; }
+.private-result > .voice-tools label,
+.private-result > .voice-tools select, .voice-row select { min-width:0; width:100%; box-sizing:border-box; }
+.private-result > .voice-tools select { padding-right:1.75rem; }
+.private-result > .voice-tools p, .private-result > .voice-tools a,
+.private-result > .voice-tools #copy-section { grid-column:1 / -1; }
+.private-result > .voice-tools button { min-height:2.6rem; }
+.voice-row { grid-template-columns:minmax(0,1fr) 5.7rem 5.7rem; }
+@media (max-width:760px) {
+ .private-result { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:545px) {
+ .voice-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .voice-row > label:first-child { grid-column:1 / -1; }
+}

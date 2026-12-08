@@ -59,11 +59,20 @@ const synth = window.speechSynthesis;
 const available = Boolean(synth && window.SpeechSynthesisUtterance);
 let sections = [], chunks = [], current = 0, position = 0, generation = 0;
 let playing = false, utterance = null;
+let startTimer = 0, lastCancel = -Infinity;
+let requestedVoice = '';
+const queueSettlingMs = 120;
 function stopReading() {
   generation++;
   playing = false;
-  if (available) synth.cancel();
-  utterance = null;
+  clearTimeout(startTimer);
+  startTimer = 0;
+  if (available && utterance) {
+    utterance.onstart = utterance.onend = utterance.onerror = null;
+    utterance = null;
+    lastCancel = performance.now();
+    synth.cancel();
+  }
   get('play').textContent = position ? 'Resume' : 'Listen';
 }
 function showSection(index) {
@@ -77,7 +86,8 @@ function showSection(index) {
   get('play').disabled = !available;
   get('play').textContent = playing ? 'Pause' : 'Listen';
 }
-function speakNext() {
+function speakNext(wantedVoice = '', retried = false) {
+  if (!playing) return;
   if (position >= chunks.length) {
     if (current + 1 < sections.length) showSection(current + 1);
     else {
@@ -87,28 +97,50 @@ function speakNext() {
       return;
     }
   }
-  const token = generation;
-  utterance = new SpeechSynthesisUtterance(chunks[position]);
-  const voice = synth.getVoices().find(v => v.voiceURI === get('voice').value);
-  if (!voice && spokenLanguage) utterance.lang = spokenLanguage;
-  if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
-  utterance.rate = Number(get('rate').value);
-  utterance.onend = () => {
-    if (token !== generation) return;
-    position++;
-    speakNext();
-  };
-  utterance.onerror = () => {
-    if (token !== generation) return;
+  const voice = synth.getVoices().find(v => v.voiceURI === wantedVoice);
+  if (wantedVoice && !voice) {
     stopReading();
-    get('speech-status').textContent = 'Speech stopped. Choose a voice and try again.';
+    get('speech-status').textContent = 'That voice is no longer available. Choose another voice, then press Resume.';
+    return;
+  }
+  const token = generation;
+  const segment = new SpeechSynthesisUtterance(chunks[position]);
+  utterance = segment;
+  if (voice) {
+    segment.voice = voice;
+    segment.lang = voice.lang;
+  } else if (spokenLanguage) segment.lang = spokenLanguage;
+  segment.rate = Number(get('rate').value);
+  segment.pitch = Number(get('pitch')?.value || 1);
+  segment.onstart = () => {
+    if (token !== generation || utterance !== segment) return;
+    get('speech-status').textContent = 'Reading with ' + (voice?.name || 'the device default voice') + '.';
   };
-  synth.speak(utterance);
+  segment.onend = () => {
+    if (token !== generation || utterance !== segment) return;
+    utterance = null;
+    position++;
+    speakNext(wantedVoice);
+  };
+  segment.onerror = event => {
+    if (token !== generation || utterance !== segment) return;
+    utterance = null;
+    if (!retried && ['interrupted','canceled'].includes(event.error)) {
+      startTimer = setTimeout(() => {
+        if (token === generation && playing) speakNext(wantedVoice, true);
+      },queueSettlingMs);
+      return;
+    }
+    stopReading();
+    get('speech-status').textContent = 'Your browser could not play ' + (voice?.name || 'the device default voice') + '. Choose another voice and try again.';
+  };
+  if (synth.paused) synth.resume();
+  synth.speak(segment);
 }
 let spokenLanguage = 'en';
 const noveltyVoice = /\b(?:bad news|good news|badnews|goodnews|albert|bahh?|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|kathy|organ|pipe organ|princess|raspberries|trinoids|whisper|wobble|zarvox|superstar|eddy novelty)\b/i;
 function listVoices() {
-  const select = get('voice'), selected = select.value;
+  const select = get('voice'), selected = requestedVoice || select.value;
   select.options.length = 0;
   select.add(new Option('Device default', ''));
   if (!available) return;
@@ -138,13 +170,28 @@ get('setup').addEventListener('submit', event => {
   showSection(0);
   select.focus();
 });
-get('voice').addEventListener('change', stopReading);
+get('voice').addEventListener('change', () => {
+  requestedVoice = get('voice').value;
+  stopReading();
+  get('play').textContent = 'Resume';
+  const name = get('voice').selectedOptions[0]?.textContent || 'Device default';
+  get('speech-status').textContent = 'Selected ' + name + '. Press Resume.';
+});
 get('section').addEventListener('change', () => { stopReading(); showSection(Number(get('section').value)); });
 get('play').addEventListener('click', () => {
   if (playing) { stopReading(); get('play').textContent = 'Resume'; return; }
   playing = true;
   get('play').textContent = 'Pause';
-  get('speech-status').textContent = '';
-  speakNext();
+  get('speech-status').textContent = 'Starting selected voice…';
+  const choice = get('voice').value;
+  const token = generation;
+  const delay = queueSettlingMs - (performance.now() - lastCancel);
+  if (delay > 0) {
+    startTimer = setTimeout(() => {
+      if (playing && token === generation) speakNext(choice);
+    },delay);
+  } else {
+    speakNext(choice);
+  }
 });
 window.addEventListener('pagehide', stopReading);
