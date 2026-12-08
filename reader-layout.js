@@ -134,4 +134,21 @@
 
   if (feed) installFeed();
   else installBroadcast();
+
+  // The private feed uses on-device narration for text visitors paste.
+  if (!fileView && !embedded && (!feed || location.pathname.endsWith('/prologue.html'))) {
+    const sdk = document.createElement('script');
+    sdk.src = 'https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js';
+    sdk.addEventListener('load', () => {
+      window.responsiveVoice.init({ apiKey: 'XaTXljc2' }).catch(error => {
+        console.warn('ResponsiveVoice could not initialize.', error);
+      });
+    }, { once: true });
+    document.body.append(sdk);
+
+    const credit = document.createElement('a');
+    credit.href = 'https://responsivevoice.org/';
+    credit.textContent = 'Speech by ResponsiveVoice';
+    document.querySelector('.signoff')?.append(credit);
+  }
 })();
