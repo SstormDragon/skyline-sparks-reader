@@ -58,7 +58,7 @@ const get = id => document.getElementById(id);
 const synth = window.speechSynthesis;
 const available = Boolean(synth && window.SpeechSynthesisUtterance);
 let sections = [], chunks = [], current = 0, position = 0, generation = 0;
-let playing = false, utterance = null;
+let playing = false, utterance = null, spokenOffset = 0;
 let startTimer = 0, voiceStartTimer = 0, lastCancel = -Infinity;
 let requestedVoice = '';
 const queueSettlingMs = 120;
@@ -75,11 +75,12 @@ function stopReading() {
     lastCancel = performance.now();
     synth.cancel();
   }
-  get('play').textContent = position ? 'Resume' : 'Listen';
+  get('play').textContent = (position || spokenOffset) ? 'Resume' : 'Listen';
 }
 function showSection(index) {
   current = index;
   position = 0;
+  spokenOffset = 0;
   chunks = speechChunks(sections[current]);
   get('section').value = String(index);
   get('heading').textContent = 'Section ' + (index + 1);
@@ -94,6 +95,7 @@ function speakNext(wantedVoice = '', retried = false) {
     if (current + 1 < sections.length) showSection(current + 1);
     else {
       position = 0;
+      spokenOffset = 0;
       stopReading();
       get('speech-status').textContent = 'End of text.';
       return;
@@ -106,7 +108,9 @@ function speakNext(wantedVoice = '', retried = false) {
     return;
   }
   const token = generation;
-  const segment = new SpeechSynthesisUtterance(chunks[position]);
+  const part = chunks[position];
+  const startOffset = Number.isInteger(spokenOffset) && spokenOffset > 0 && spokenOffset < part.length && part.slice(spokenOffset).trim() ? spokenOffset : 0;
+  const segment = new SpeechSynthesisUtterance(part.slice(startOffset));
   utterance = segment;
   const voiceName = voice?.name || 'the device default voice';
   const currentAttempt = () => token === generation && utterance === segment;
@@ -141,12 +145,18 @@ function speakNext(wantedVoice = '', retried = false) {
     voiceStartTimer = 0;
     get('speech-status').textContent = 'Reading with ' + voiceName + '.';
   };
+  segment.onboundary = event => {
+    if (!currentAttempt() || !Number.isInteger(event.charIndex) || event.charIndex < 0) return;
+    const offset = startOffset + event.charIndex;
+    if (offset >= spokenOffset && offset < part.length) spokenOffset = offset;
+  };
   segment.onend = () => {
     if (token !== generation || utterance !== segment) return;
     clearTimeout(voiceStartTimer);
     voiceStartTimer = 0;
     utterance = null;
     position++;
+    spokenOffset = 0;
     speakNext(wantedVoice);
   };
   segment.onerror = event => {
@@ -197,18 +207,17 @@ get('setup').addEventListener('submit', event => {
 });
 get('voice').addEventListener('change', () => {
   requestedVoice = get('voice').value;
+  const wasPlaying = playing;
   stopReading();
-  get('play').textContent = 'Resume';
   const name = get('voice').selectedOptions[0]?.textContent || 'Device default';
-  get('speech-status').textContent = 'Selected ' + name + '. Press Resume.';
+  if (wasPlaying) beginReading(requestedVoice, 'Switching to ' + name + '…');
+  else get('speech-status').textContent = 'Selected ' + name + '. Press ' + get('play').textContent + ' to listen.';
 });
 get('section').addEventListener('change', () => { stopReading(); showSection(Number(get('section').value)); });
-get('play').addEventListener('click', () => {
-  if (playing) { stopReading(); get('play').textContent = 'Resume'; return; }
+function beginReading(choice, message = 'Starting selected voice…') {
   playing = true;
   get('play').textContent = 'Pause';
-  get('speech-status').textContent = 'Starting selected voice…';
-  const choice = get('voice').value;
+  get('speech-status').textContent = message;
   const token = generation;
   const delay = queueSettlingMs - (performance.now() - lastCancel);
   if (delay > 0) {
@@ -218,5 +227,9 @@ get('play').addEventListener('click', () => {
   } else {
     speakNext(choice);
   }
+}
+get('play').addEventListener('click', () => {
+  if (playing) { stopReading(); get('play').textContent = 'Resume'; return; }
+  beginReading(get('voice').value);
 });
 window.addEventListener('pagehide', stopReading);
