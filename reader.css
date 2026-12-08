@@ -229,3 +229,29 @@ select { appearance:none; -webkit-appearance:none; padding:.5rem 2.1rem .5rem .6
 .voice-tools a,.voice-tools + a {color:#84e7ff}
 .voice-tools p {flex-basis:100%;margin:0}
 .voice-tools [hidden] {display:none}
+
+/* Both listening modes keep the controls above a full-width reading panel. */
+.broadcast-wide #main { max-width:none; }
+.broadcast-wide .console-grid { grid-template-rows:auto auto auto auto; }
+.broadcast-wide .guide { grid-row:1; }
+.broadcast-wide .recording-controls,
+.broadcast-wide .device-station,
+.broadcast-wide #script { grid-column:1 / -1; grid-row:auto; }
+.broadcast-wide .recording-controls { padding:1rem 1.35rem; background:var(--panel); border:1px solid var(--line); border-radius:4px; }
+.broadcast-wide #script.device-translation-visible .chapter { display:none; }
+.broadcast-wide #script.device-translation-visible { display:none; }
+.device-station { min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:4px; }
+.device-frame { display:block; width:100%; min-height:200px; height:345px; border:0; background:transparent; }
+.device-shortcuts { padding:.2rem 1.35rem 1rem; }
+.custom-shell { max-width:none; }
+.private-result > .script-panel { grid-column:1 / -1; }
+.custom-shell .script-panel .chapter, .broadcast-wide #script .chapter { max-width:86ch; }
+.complete-passage { white-space:pre-wrap; }
+.reading-section + .reading-section { border-top:1px solid var(--line); margin-top:1.2rem; padding-top:1.2rem; }
+.private-result > .voice-tools { padding:.85rem; background:var(--panel); border:1px solid var(--line); border-radius:4px; }
+.embedded-device { margin:0; background:transparent; }
+.embedded-device .network,.embedded-device .signoff,.embedded-device .feature,.embedded-device .marquee,.embedded-device .input-deck,.embedded-device .skip { display:none; }
+.embedded-device .shell { width:100%; max-width:none; padding:0 .8rem; }
+.embedded-device .private-grid { margin:.8rem 0 0; }
+.embedded-device:not(.device-translated) .script-panel { display:none; }
+@media (max-width:760px) { .broadcast-wide .recording-controls { padding:.6rem .85rem .85rem; } }

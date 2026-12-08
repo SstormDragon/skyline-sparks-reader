@@ -121,7 +121,6 @@ function listVoices() {
     seen.add(key);
     select.add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
   }
-  select.closest('label').hidden = select.options.length < 2;
   if ([...select.options].some(option => option.value === selected)) select.value = selected;
 }
 if (available) { listVoices(); synth.addEventListener('voiceschanged', listVoices); }

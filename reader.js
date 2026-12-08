@@ -249,7 +249,7 @@ if ('IntersectionObserver' in window) {
     deckAbove = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
     drawPlayback();
   });
-  observer.observe(byId('deck'));
+  observer.observe(byId('transport'));
 }
 byId('guide').open = !window.matchMedia('(max-width:760px)').matches;
 const linked = pages.findIndex(page => '#' + page.id === location.hash);
