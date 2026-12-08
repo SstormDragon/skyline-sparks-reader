@@ -8,7 +8,7 @@
   panel.setAttribute('aria-label', 'Chapter 3 cast narration');
   panel.innerHTML = `
     <button type="button" class="primary" disabled>Play chapter with cast</button>
-    <details><summary>Cast voices</summary><div class="cast-voices"></div><label class="cast-engine"><input type="checkbox" id="cast-server-only" disabled> Server-only cast audio</label><small id="cast-engine-note">Uses your ResponsiveVoice server allowance when enabled. Other players are unchanged.</small></details>
+    <div class="cast-settings" role="group" aria-label="Cast voices"><p class="cast-voices-heading">Cast voices</p><div class="cast-voices"></div><label class="cast-engine"><input type="checkbox" id="cast-server-only" disabled> Server-only cast audio</label><small id="cast-engine-note">Uses your ResponsiveVoice server allowance when enabled. Other players are unchanged.</small></div>
     <p class="status" role="status">Loading ResponsiveVoice…</p>`;
   document.getElementById('deck').append(panel);
   const button = panel.querySelector('button');
