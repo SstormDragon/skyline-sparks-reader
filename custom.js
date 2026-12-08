@@ -59,14 +59,16 @@ const synth = window.speechSynthesis;
 const available = Boolean(synth && window.SpeechSynthesisUtterance);
 let sections = [], chunks = [], current = 0, position = 0, generation = 0;
 let playing = false, utterance = null;
-let startTimer = 0, lastCancel = -Infinity;
+let startTimer = 0, voiceStartTimer = 0, lastCancel = -Infinity;
 let requestedVoice = '';
 const queueSettlingMs = 120;
+const voiceStartLimitMs = 3800;
 function stopReading() {
   generation++;
   playing = false;
   clearTimeout(startTimer);
-  startTimer = 0;
+  clearTimeout(voiceStartTimer);
+  startTimer = voiceStartTimer = 0;
   if (available && utterance) {
     utterance.onstart = utterance.onend = utterance.onerror = null;
     utterance = null;
@@ -106,6 +108,27 @@ function speakNext(wantedVoice = '', retried = false) {
   const token = generation;
   const segment = new SpeechSynthesisUtterance(chunks[position]);
   utterance = segment;
+  const voiceName = voice?.name || 'the device default voice';
+  const currentAttempt = () => token === generation && utterance === segment;
+  function failed(message, retryable) {
+    if (!currentAttempt()) return;
+    clearTimeout(voiceStartTimer);
+    voiceStartTimer = 0;
+    if (!retryable || retried) {
+      stopReading();
+      get('play').textContent = 'Resume';
+      get('speech-status').textContent = message;
+      return;
+    }
+    segment.onstart = segment.onend = segment.onerror = null;
+    utterance = null;
+    lastCancel = performance.now();
+    synth.cancel();
+    get('speech-status').textContent = 'Retrying ' + voiceName + '…';
+    startTimer = setTimeout(() => {
+      if (token === generation && playing) speakNext(wantedVoice, true);
+    }, queueSettlingMs);
+  }
   if (voice) {
     segment.voice = voice;
     segment.lang = voice.lang;
@@ -114,28 +137,30 @@ function speakNext(wantedVoice = '', retried = false) {
   segment.pitch = Number(get('pitch')?.value || 1);
   segment.onstart = () => {
     if (token !== generation || utterance !== segment) return;
-    get('speech-status').textContent = 'Reading with ' + (voice?.name || 'the device default voice') + '.';
+    clearTimeout(voiceStartTimer);
+    voiceStartTimer = 0;
+    get('speech-status').textContent = 'Reading with ' + voiceName + '.';
   };
   segment.onend = () => {
     if (token !== generation || utterance !== segment) return;
+    clearTimeout(voiceStartTimer);
+    voiceStartTimer = 0;
     utterance = null;
     position++;
     speakNext(wantedVoice);
   };
   segment.onerror = event => {
-    if (token !== generation || utterance !== segment) return;
-    utterance = null;
-    if (!retried && ['interrupted','canceled'].includes(event.error)) {
-      startTimer = setTimeout(() => {
-        if (token === generation && playing) speakNext(wantedVoice, true);
-      },queueSettlingMs);
-      return;
-    }
-    stopReading();
-    get('speech-status').textContent = 'Your browser could not play ' + (voice?.name || 'the device default voice') + '. Choose another voice and try again.';
+    failed('Your browser could not play ' + voiceName + '. Choose another voice and press Resume.', ['interrupted','canceled'].includes(event.error));
   };
-  if (synth.paused) synth.resume();
-  synth.speak(segment);
+  voiceStartTimer = setTimeout(() => {
+    failed(voiceName + ' did not start on this device. Choose another voice and press Resume to keep your place.', true);
+  }, voiceStartLimitMs);
+  try {
+    if (synth.paused) synth.resume();
+    synth.speak(segment);
+  } catch {
+    failed('Your browser could not start ' + voiceName + '. Choose another voice and press Resume.', false);
+  }
 }
 let spokenLanguage = 'en';
 const noveltyVoice = /\b(?:bad news|good news|badnews|goodnews|albert|bahh?|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|kathy|organ|pipe organ|princess|raspberries|trinoids|whisper|wobble|zarvox|superstar|eddy novelty)\b/i;

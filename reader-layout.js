@@ -135,6 +135,7 @@
       const url = new URL(chapterLink.href);
       url.searchParams.set('view','controls');
       url.searchParams.set('nav','chapters');
+      url.searchParams.set('device-audio','2');
       if (url.href === previous) return;
       previous = url.href;
       transcript.classList.remove('device-translation-visible');
