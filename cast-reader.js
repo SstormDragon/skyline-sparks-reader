@@ -8,11 +8,15 @@
   panel.setAttribute('aria-label', 'Chapter 1 cast narration');
   panel.innerHTML = `
     <button type="button" class="primary" disabled>Play chapter with cast</button>
-    <details><summary>Cast voices</summary><div class="cast-voices"></div></details>
+    <details><summary>Cast voices</summary><div class="cast-voices"></div><label class="cast-engine"><input type="checkbox" id="cast-server-only" disabled> Server-only cast audio</label><small id="cast-engine-note">Uses your ResponsiveVoice server allowance when enabled. Other players are unchanged.</small></details>
     <p class="status" role="status">Loading ResponsiveVoice…</p>`;
   document.getElementById('deck').append(panel);
   const button = panel.querySelector('button');
   const status = panel.querySelector('[role="status"]');
+  const serverOnly = panel.querySelector('#cast-server-only');
+  const engineNote = panel.querySelector('#cast-engine-note');
+  const engineKey = 'voxtek.cast.serverOnly';
+  let serverEnabledForRun = false;
   const defaults = {
     Narrator: 'Australian Male',
     Velvette: 'UK English Female',
@@ -46,7 +50,14 @@
     clearTimeout(watchdog);
     button.textContent = 'Play chapter with cast';
     status.textContent = message;
-    window.responsiveVoice.cancel();
+    try { window.responsiveVoice.cancel(); }
+    finally {
+      if (serverEnabledForRun) {
+        serverEnabledForRun = false;
+        window.responsiveVoice.setForceFallback(false);
+      }
+      serverOnly.disabled = typeof window.responsiveVoice.setForceFallback !== 'function';
+    }
   }
 
   function read(index, session) {
@@ -80,6 +91,16 @@
       stop('Cast narration stopped.');
       return;
     }
+    if (serverOnly.checked && !serverOnly.disabled) {
+      try {
+        window.responsiveVoice.setForceFallback(true);
+        serverEnabledForRun = true;
+      } catch {
+        status.textContent = 'Could not enable server-only cast audio.';
+        return;
+      }
+    }
+    serverOnly.disabled = true;
     recording.pause();
     document.querySelector('.device-frame')?.contentWindow?.postMessage({kind:'vt-stop'}, location.origin);
     playing = true;
@@ -121,6 +142,15 @@
       label.append(select);
       panel.querySelector('.cast-voices').append(label);
       selects.set(speaker, select);
+    }
+    if (typeof window.responsiveVoice.setForceFallback === 'function') {
+      serverOnly.disabled = false;
+      try { serverOnly.checked = localStorage.getItem(engineKey) === 'true'; } catch {}
+      serverOnly.addEventListener('change', () => {
+        try { localStorage.setItem(engineKey, String(serverOnly.checked)); } catch {}
+      });
+    } else {
+      engineNote.textContent = 'Server-only mode is unavailable in this browser session.';
     }
     status.textContent = '';
     button.disabled = false;
