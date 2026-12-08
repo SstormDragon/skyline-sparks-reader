@@ -5,7 +5,7 @@
   const recording = document.getElementById('player');
   const panel = document.createElement('section');
   panel.className = 'cast-reader';
-  panel.setAttribute('aria-label', 'Chapter 1 cast narration');
+  panel.setAttribute('aria-label', 'Chapter 3 cast narration');
   panel.innerHTML = `
     <button type="button" class="primary" disabled>Play chapter with cast</button>
     <details><summary>Cast voices</summary><div class="cast-voices"></div><label class="cast-engine"><input type="checkbox" id="cast-server-only" disabled> Server-only cast audio</label><small id="cast-engine-note">Uses your ResponsiveVoice server allowance when enabled. Other players are unchanged.</small></details>
@@ -63,7 +63,7 @@
   function read(index, session) {
     if (session !== generation) return;
     if (index === queue.length) {
-      stop('End of Chapter 1.');
+      stop('End of Chapter 3.');
       return;
     }
     const { speaker, text } = queue[index];

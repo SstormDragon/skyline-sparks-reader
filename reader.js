@@ -16,11 +16,11 @@ function mountBroadcast() {
   <h1 id="feature-title">Hell on <em>Vinyl</em></h1>
   <p class="feature-genre">A Hazbin Hotel audio serial <span> / </span> SstormDragon</p>
   <p class="synopsis"></p>
-  <div class="feature-meta"><span class="rating">Mature</span><span>Prologue + 8 chapters</span><span>1h 10m</span></div></div></section><div class="marquee" aria-hidden="true"><span class="rail"></span><p class="vv-filigree" aria-hidden="true"><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span><span class="vv-hotel"><span class="vv-wing"> </span><span class="vv-tower"><span class="vv-window"> </span></span><span class="vv-wing"> </span></span><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span></p><span class="rune">ᛊᛊᛏᛟᚱᛗ</span><span class="rail"></span></div>
+  <div class="feature-meta"><span class="rating">Mature</span><span>10 chapter entries</span><span>1h 10m</span></div></div></section><div class="marquee" aria-hidden="true"><span class="rail"></span><p class="vv-filigree" aria-hidden="true"><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span><span class="vv-hotel"><span class="vv-wing"> </span><span class="vv-tower"><span class="vv-window"> </span></span><span class="vv-wing"> </span></span><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span></p><span class="rune">ᛊᛊᛏᛟᚱᛗ</span><span class="rail"></span></div>
 <div class="console-grid">
 <section id="deck" class="deck" aria-labelledby="tuned-title">
   <div class="console-top"><span class="eyebrow channel-label"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0118 0v3"></path><rect x="3" y="12" width="4" height="8" rx="1.5"></rect><rect x="17" y="12" width="4" height="8" rx="1.5"></rect></svg> TTV reader</span><span class="signal" id="signal">Standby</span></div>
-  <div class="tuned"><div class="record" aria-hidden="true"><i></i></div><div><p class="eyebrow" id="track-number">Chapter 01</p><h2 id="tuned-title"></h2></div></div>
+  <div class="tuned"><div class="record" aria-hidden="true"><i></i></div><div><p class="eyebrow" id="track-number">Chapter 03</p><h2 id="tuned-title"></h2></div></div>
   <div class="voice-tools"><label>Narrator <select id="narrator"><option value="">Original recording</option></select></label><a id="language-link" href="custom.html">Languages &amp; device voices</a></div>
   <audio id="player" preload="metadata" controls>Audio playback requires an audio-capable browser.</audio>
   <div class="transport" id="transport" hidden>
@@ -31,10 +31,10 @@ function mountBroadcast() {
     <label class="speed-label"><span class="visually-hidden">Playback speed</span><select id="speed" title="Playback speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
   </div><p id="status" class="status" role="status"></p>
 </section>
-<aside class="guide"><details id="guide" open><summary><span><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h11"></path></svg> Chapter guide</span><span class="guide-count">Prologue + 8 tracks <svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"></path></svg></span></summary><ol class="track-list"><li><a class="track prologue-track" href="prologue.html" style="text-decoration:none" aria-label="Chapter minus zero one, Prologue"><span class="track-num">−01</span><span class="track-title">Prologue</span><span class="duration">Device voice</span></a></li></ol></details></aside>
+<aside class="guide"><details id="guide" open><summary><span><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h11"></path></svg> Chapter guide</span><span class="guide-count">8 recordings <svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"></path></svg></span></summary><ol class="track-list"><li><div class="track prelog-placeholder" aria-disabled="true"><span class="track-num">01</span><span class="track-title">Prelog</span><span class="duration">Coming soon</span></div></li><li><a class="track prologue-track" href="prologue.html" style="text-decoration:none" aria-label="Chapter 2, Prologue"><span class="track-num">02</span><span class="track-title">Prologue</span><span class="duration">Device voice</span></a></li></ol></details></aside>
 <div class="script-panel" id="script"><div class="script-bar"><span class="eyebrow"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v15m0-15C9 3 6 3 2 4v14c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1z"></path></svg> Read along</span><a class="download" id="download" href="audio/chapter-01.mp3" download><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"></path></svg> Chapter MP3</a></div>
 </div></div><div class="marquee" aria-hidden="true"><span class="rail"></span><p class="vv-filigree" aria-hidden="true"><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span><span class="vv-hotel"><span class="vv-wing"> </span><span class="vv-tower"><span class="vv-window"> </span></span><span class="vv-wing"> </span></span><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span></p><span class="rune">ᛞᚱᚨᚷᛟᚾ</span><span class="rail"></span></div></main>
-<div id="mini" class="mini" hidden><a href="#deck"><small id="mini-number">Chapter 01</small><span id="mini-title"></span></a><button type="button" id="mini-play" class="mini-play" aria-label="Play chapter"><span class="when-paused"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"></path></svg></span><span class="when-playing"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none"></path></svg></span></button></div>
+<div id="mini" class="mini" hidden><a href="#deck"><small id="mini-number">Chapter 03</small><span id="mini-title"></span></a><button type="button" id="mini-play" class="mini-play" aria-label="Play chapter"><span class="when-paused"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"></path></svg></span><span class="when-playing"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none"></path></svg></span></button></div>
 <footer class="signoff"><span>VoxTek Entertainment</span><em>“Trust us with your entertainment.”</em><small>Hell on Vinyl · A Hazbin Hotel fan work by SstormDragon</small></footer>`;
   const view = frame.content;
   view.querySelector('.synopsis').textContent = synopsis;
@@ -42,7 +42,7 @@ function mountBroadcast() {
   const list = view.querySelector('.track-list');
   chapters.forEach((page, i) => {
     const h2 = page.querySelector('h2');
-    if (page.id === 'chapter-1') h2.textContent = 'a fourth Vee - Who’s that Dragon';
+    if (page.id === 'chapter-1') h2.textContent = 'A Fourth V — Who’s That Dragon?';
     page.classList.add('chapter');
     page.dataset.duration = String(durations[i] || 0);
     page.hidden = i !== 0;
@@ -53,8 +53,8 @@ function mountBroadcast() {
     button.className = 'track';
     button.dataset.index = String(i);
     const time = clock(durations[i]);
-    button.setAttribute('aria-label', 'Chapter ' + (i + 1) + ', ' + h2.textContent + ', ' + time);
-    for (const [name,value] of [['track-num',String(i + 1).padStart(2,'0')],['track-title',h2.textContent],['duration',time]]) {
+    button.setAttribute('aria-label', 'Chapter ' + (i + 3) + ', ' + h2.textContent + ', ' + time);
+    for (const [name,value] of [['track-num',String(i + 3).padStart(2,'0')],['track-title',h2.textContent],['duration',time]]) {
       const span = document.createElement('span');
       span.className = name;
       span.textContent = value;
@@ -144,7 +144,7 @@ function selectChapter(index, time = 0, writeHash = true) {
     else button.removeAttribute('aria-current');
   });
   const title = page.querySelector('h2').textContent;
-  const number = 'Chapter ' + String(index + 1).padStart(2, '0');
+  const number = 'Chapter ' + String(index + 3).padStart(2, '0');
   byId('track-number').textContent = byId('mini-number').textContent = number;
   byId('tuned-title').textContent = byId('mini-title').textContent = title;
   narrator.options.length = 1;
