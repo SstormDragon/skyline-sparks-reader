@@ -146,7 +146,7 @@
       if (event.source !== frame.contentWindow || !allowedOrigin(event)) return;
       if (event.data?.kind==='vt-device-chapter') {
         if (event.data.chapter === 'prologue') {
-          location.assign(new URL('prologue.html', location.href).href);
+          location.assign(new URL('listen-prologue.html', location.href).href);
           return;
         }
         const number = Number(event.data.chapter);
@@ -172,7 +172,7 @@
   else installBroadcast();
 
   // The private feed uses on-device narration for text visitors paste.
-  if (!fileView && !embedded && (!feed || location.pathname.endsWith('/prologue.html'))) {
+  if (!fileView && !embedded && (!feed || location.pathname.endsWith('/listen-prologue.html'))) {
     const sdk = document.createElement('script');
     sdk.src = 'https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js';
     sdk.addEventListener('load', () => {
