@@ -83,7 +83,7 @@
           chooser.add(new Option('Prologue · Who the Hell Wrote Me?', 'prologue'));
           pages.forEach((page,index) => {
             const name = index === 0 ? 'A Fourth V' : page.querySelector('h2').textContent;
-            chooser.add(new Option((index + 1) + ' · ' + name, String(index + 1)));
+            chooser.add(new Option((index + 3) + ' · ' + name, String(index + 1)));
           });
           chooser.value = query.get('chapter') || '1';
           chooser.addEventListener('change', () => {
@@ -116,6 +116,7 @@
     recording.setAttribute('aria-label','Chapter playback controls');
     const section = document.createElement('section');
     section.className = 'device-station';
+    section.id = 'device-narration';
     section.setAttribute('aria-label','Languages and device narration');
     const title = document.createElement('div');
     title.className = 'console-top';
@@ -133,8 +134,9 @@
       const url = new URL(chapterLink.href);
       url.searchParams.set('view','controls');
       url.searchParams.set('nav','chapters');
-      url.searchParams.set('device-audio','2');
+      url.searchParams.set('device-audio','3');
       if (url.href === previous) return;
+      frame.contentWindow?.postMessage({kind:'vt-stop'},target);
       previous = url.href;
       transcript.classList.remove('device-translation-visible');
       frame.src = previous;
@@ -143,12 +145,8 @@
     window.addEventListener('message',event=>{
       if (event.source !== frame.contentWindow || !allowedOrigin(event)) return;
       if (event.data?.kind==='vt-device-chapter') {
-        if (event.data.chapter === 'prelog') {
-          location.assign(new URL('listen-preface.html', location.href).href);
-          return;
-        }
-        if (event.data.chapter === 'prologue') {
-          location.assign(new URL('listen-prologue.html', location.href).href);
+        if (event.data.chapter === 'prelog' || event.data.chapter === 'prologue') {
+          location.hash = event.data.chapter === 'prelog' ? 'preface' : 'prologue';
           return;
         }
         const number = Number(event.data.chapter);

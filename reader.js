@@ -31,7 +31,7 @@ function mountBroadcast() {
     <label class="speed-label"><span class="visually-hidden">Playback speed</span><select id="speed" title="Playback speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
   </div><p id="status" class="status" role="status"></p>
 </section>
-<aside class="guide"><details id="guide" open><summary><span><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h11"></path></svg> Chapter guide</span><span class="guide-count">8 recordings <svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"></path></svg></span></summary><ol class="track-list"><li><a class="track preface-track" href="listen-preface.html" style="text-decoration:none" aria-label="Chapter 1, Behind the Chaos"><span class="track-num">01</span><span class="track-title">Behind the Chaos</span><span class="duration">Live</span></a></li><li><a class="track prologue-track" href="listen-prologue.html" style="text-decoration:none" aria-label="Chapter 2, Who the Hell Wrote Me?"><span class="track-num">02</span><span class="track-title">Who the Hell Wrote Me?</span><span class="duration">Device voice</span></a></li></ol></details></aside>
+<aside class="guide"><details id="guide" open><summary><span><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h11"></path></svg> Chapter guide</span><span class="guide-count">8 recordings <svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"></path></svg></span></summary><ol class="track-list"><li><a class="track preface-track" href="#preface" style="text-decoration:none" aria-label="Chapter 1, Behind the Chaos"><span class="track-num">01</span><span class="track-title">Behind the Chaos</span><span class="duration">Live</span></a></li><li><a class="track prologue-track" href="#prologue" style="text-decoration:none" aria-label="Chapter 2, Who the Hell Wrote Me?"><span class="track-num">02</span><span class="track-title">Who the Hell Wrote Me?</span><span class="duration">Device voice</span></a></li></ol></details></aside>
 <div class="script-panel" id="script"><div class="script-bar"><span class="eyebrow"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v15m0-15C9 3 6 3 2 4v14c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1z"></path></svg> Read along</span><a class="download" id="download" href="audio/chapter-01.mp3" download><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"></path></svg> Chapter MP3</a></div>
 </div></div><div class="marquee" aria-hidden="true"><span class="rail"></span><p class="vv-filigree" aria-hidden="true"><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span><span class="vv-hotel"><span class="vv-wing"> </span><span class="vv-tower"><span class="vv-window"> </span></span><span class="vv-wing"> </span></span><span class="vv-branch"><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span><span class="vv-eye"><span class="vv-thread"> </span></span></span></p><span class="rune">ᛞᚱᚨᚷᛟᚾ</span><span class="rail"></span></div></main>
 <div id="mini" class="mini" hidden><a href="#deck"><small id="mini-number">Chapter 03</small><span id="mini-title"></span></a><button type="button" id="mini-play" class="mini-play" aria-label="Play chapter"><span class="when-paused"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"></path></svg></span><span class="when-playing"><svg class="icon" aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none"></path></svg></span></button></div>
@@ -82,6 +82,12 @@ const seek = byId('seek');
 const storageKey = 'skyline-sparks.listen.v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+const introRows = [...document.querySelectorAll('a.preface-track, a.prologue-track')];
+const introChapters = {
+  preface: {number:'01', title:'Behind the Chaos', player:'listen-preface.html?chapter=prelog'},
+  prologue: {number:'02', title:'Who the Hell Wrote Me?', player:'listen-prologue.html?chapter=prologue'}
+};
+let intro = null;
 let active = 0;
 let pendingTime = 0;
 let ready = false;
@@ -100,7 +106,7 @@ function length() {
 }
 
 function save() {
-  if (!ready) return;
+  if (!ready || intro) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({id:pages[active].id, time:audio.currentTime, speed:speed.value, narrator:narrator.value}));
   } catch {}
@@ -118,6 +124,7 @@ function drawTimeline() {
 }
 
 function drawPlayback() {
+  if (intro) { document.body.classList.remove('is-playing'); byId('mini').hidden = true; return; }
   const playing = !audio.paused && !audio.ended;
   const label = playing ? 'Pause' : 'Play';
   document.body.classList.toggle('is-playing', playing);
@@ -127,9 +134,39 @@ function drawPlayback() {
   byId('mini').hidden = !(deckAbove && started);
 }
 
+function selectIntro(key) {
+  if (!Object.hasOwn(introChapters, key) || intro === key) return;
+  const chapter = introChapters[key];
+  save();
+  intro = key;
+  changing++;
+  ready = started = false;
+  audio.pause();
+  pages.forEach(page => { page.hidden = true; });
+  buttons.forEach(button => button.removeAttribute('aria-current'));
+  introRows.forEach(row => {
+    if (row.hash === '#' + key) row.setAttribute('aria-current','true');
+    else row.removeAttribute('aria-current');
+  });
+  byId('track-number').textContent = 'Chapter ' + chapter.number;
+  byId('tuned-title').textContent = chapter.title;
+  byId('transport').hidden = true;
+  byId('script').hidden = true;
+  byId('mini').hidden = true;
+  byId('status').textContent = '';
+  narrator.closest('label').hidden = true;
+  byId('language-link').href = chapter.player;
+  drawPlayback();
+  byId('signal').textContent = 'Device voice';
+}
+
 function selectChapter(index, time = 0, writeHash = true) {
   if (index < 0 || index >= pages.length) return;
   save();
+  intro = null;
+  introRows.forEach(row => row.removeAttribute('aria-current'));
+  byId('transport').hidden = false;
+  byId('script').hidden = false;
   changing++;
   ready = false;
   started = false;
@@ -191,13 +228,18 @@ function togglePlay() {
 }
 
 function move(index) {
-  const continuePlaying = !audio.paused && !audio.ended;
+  const continuePlaying = !intro && !audio.paused && !audio.ended;
   selectChapter(index);
   if (continuePlaying) playTrack();
 }
 
 if (Array.from(speed.options).some(option => option.value === saved.speed)) speed.value = saved.speed;
-buttons.forEach((button, index) => button.addEventListener('click', () => { if(index !== active) move(index); }));
+buttons.forEach((button, index) => button.addEventListener('click', () => { if(intro || index !== active) move(index); }));
+byId('language-link').addEventListener('click', event => {
+  if (!intro) return;
+  const station = document.getElementById('device-narration');
+  if (station) { event.preventDefault(); station.scrollIntoView({block:'start'}); }
+});
 byId('prev').addEventListener('click', () => move(active - 1));
 byId('next').addEventListener('click', () => move(active + 1));
 byId('play').addEventListener('click', togglePlay);
@@ -215,7 +257,7 @@ seek.addEventListener('input', () => {
   save();
 });
 audio.addEventListener('loadedmetadata', () => {
-  if (!Number.isFinite(audio.duration)) return;
+  if (intro || !Number.isFinite(audio.duration)) return;
   audio.currentTime = Math.min(pendingTime, audio.duration);
   audio.playbackRate = Number(speed.value);
   ready = true;
@@ -229,19 +271,23 @@ audio.addEventListener('timeupdate', () => {
   const second = Math.floor(audio.currentTime);
   if (second !== lastSecond) { lastSecond = second; save(); }
 });
-audio.addEventListener('playing', () => { started = true; byId('status').textContent = ''; drawPlayback(); });
+audio.addEventListener('playing', () => { if (intro) return; started = true; byId('status').textContent = ''; drawPlayback(); });
 audio.addEventListener('play', drawPlayback);
 audio.addEventListener('pause', () => { drawPlayback(); save(); });
-audio.addEventListener('error', () => { byId('status').textContent = 'This recording could not load. Open Chapter MP3 to listen.'; drawPlayback(); });
+audio.addEventListener('error', () => { if (intro) return; byId('status').textContent = 'This recording could not load. Open Chapter MP3 to listen.'; drawPlayback(); });
 audio.addEventListener('ended', () => {
+  if (intro) return;
   if (active + 1 === pages.length) { byId('status').textContent = 'End of Hell on Vinyl.'; drawPlayback(); return; }
   selectChapter(active + 1);
   playTrack();
 });
 window.addEventListener('pagehide', save);
 window.addEventListener('hashchange', () => {
+  const key = location.hash.slice(1);
+  if (Object.hasOwn(introChapters, key)) { selectIntro(key); return; }
   const index = pages.findIndex(page => '#' + page.id === location.hash);
-  if (index >= 0 && index !== active) move(index);
+  if (index >= 0 && (intro || index !== active)) move(index);
+  else if (intro && !location.hash) selectChapter(active, 0, false);
 });
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
@@ -255,6 +301,7 @@ byId('guide').open = !window.matchMedia('(max-width:760px)').matches;
 const linked = pages.findIndex(page => '#' + page.id === location.hash);
 const previous = pages.findIndex(page => page.id === saved.id);
 const initial = linked >= 0 ? linked : Math.max(0, previous);
-selectChapter(initial, initial === previous && (saved.narrator || '') === preferredVoice && Number.isFinite(saved.time) ? saved.time : 0, linked >= 0);
+const initialIntro = location.hash.slice(1);
+if (Object.hasOwn(introChapters, initialIntro)) selectIntro(initialIntro);
+else selectChapter(initial, initial === previous && (saved.narrator || '') === preferredVoice && Number.isFinite(saved.time) ? saved.time : 0, linked >= 0);
 audio.controls = false;
-byId('transport').hidden = false;
