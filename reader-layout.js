@@ -79,9 +79,7 @@
           const chooser = document.createElement('select');
           chooser.id = 'device-chapter';
           chooser.setAttribute('aria-label','Device narration chapter');
-          const prelog = new Option('Prelog · Behind the Chaos (coming soon)', 'prelog');
-          prelog.disabled = true;
-          chooser.add(prelog);
+          chooser.add(new Option('Preface · Behind the Chaos', 'prelog'));
           chooser.add(new Option('Prologue · Who the Hell Wrote Me?', 'prologue'));
           pages.forEach((page,index) => {
             const name = index === 0 ? 'A Fourth V' : page.querySelector('h2').textContent;
@@ -145,6 +143,10 @@
     window.addEventListener('message',event=>{
       if (event.source !== frame.contentWindow || !allowedOrigin(event)) return;
       if (event.data?.kind==='vt-device-chapter') {
+        if (event.data.chapter === 'prelog') {
+          location.assign(new URL('listen-preface.html', location.href).href);
+          return;
+        }
         if (event.data.chapter === 'prologue') {
           location.assign(new URL('listen-prologue.html', location.href).href);
           return;
